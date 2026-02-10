@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AICS Awards 提名工具原型</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            padding: 20px;
+            background-color: #f5f7fa;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: #2f54eb;
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .countdown {
+            background-color: #fff;
+            color: #2f54eb;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .hr-btn {
+            background-color: #fff;
+            color: #2f54eb;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            margin-right: 10px;
+        }
+        .award-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .award-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .award-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .award-card h3 {
+            color: #2f54eb;
+            margin-bottom: 10px;
+        }
+        .sub-awards {
+            margin-top: 10px;
+            padding-left: 20px;
+            display: none;
+        }
+        .sub-awards.show {
+            display: block;
+        }
+        .sub-awards div {
+            padding: 5px 0;
+            color: #666;
+            cursor: pointer;
+        }
+        .sub-awards div:hover {
+            color: #2f54eb;
+            font-weight: bold;
+        }
+        .form-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: none;
+            margin-bottom: 20px;
+        }
+        .form-container.show {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        .char-count, .member-count {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        .error-message {
+            color: #f5222d;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .btn-primary {
+            background-color: #2f54eb;
+            color: white;
+        }
+        .btn-primary:disabled {
+            background-color: #999;
+            cursor: not-allowed;
+        }
+        .btn-default {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .tl-info {
+            background-color: #f0f7ff;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .hr-dashboard {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: none;
+        }
+        .hr-dashboard.show {
+            display: block;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #f0f7ff;
+            color: #2f54eb;
+        }
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .form-header h3 {
+            color: #2f54eb;
+        }
+        .form-counter {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <div class="header">
+        <h2>AICS Awards 提名管理平台</h2>
+        <div>
+            <button class="hr-btn" id="hr-dashboard-btn">HR管理端 / HR Dashboard</button>
+            <span class="countdown">收集期剩余：5个工作日</span>
+        </div>
+    </div>
+
+    <!-- HR管理端 -->
+    <div class="hr-dashboard" id="hr-dashboard">
+        <h3 style="margin-bottom: 15px; color: #2f54eb;">全量提名数据管理 / All Nomination Data Management</h3>
+        <button class="btn btn-primary" id="export-excel-btn" style="margin-bottom: 15px;">导出Excel / Export Excel</button>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <<th>提名TL / Nominating TL</</th>
+                    <<th>奖项类型 / Award Type</</th>
+                    <<th>提名对象 / Nominated Object</</th>
+                    <<th>员工ITCode / Employee ITCode</</th>
+                    <<th>部门 / Department</</th>
+                    <<th>提交状态 / Status</</th>
+                </tr>
+            </thead>
+            <tbody id="nomination-table-body">
+                <!-- 数据会从提交的表单自动填充 -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 奖项卡片 -->
+    <div class="award-cards">
+        <div class="award-card" id="elite-award">
+            <h3>精英团队奖 (Elite Award)</h3>
+        </div>
+        <div class="award-card" id="instant-award">
+            <h3>经理即时奖 (Mgmt.Instant Award)</h3>
+        </div>
+        <div class="award-card" id="individual-award">
+            <h3>个人奖 (Individual Award)</h3>
+            <div class="sub-awards" id="individual-sub">
+                <div data-type="hero">AICS英雄奖 (AICS Hero Award)</div>
+                <div data-type="pioneer">AI变革先锋 (AI Transformation Pioneer)</div>
+                <div data-type="excellence">赋能创赢奖 (Supportive Excellence)</div>
+                <div data-type="rising">明日之星 (Rising Star)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 部门选项模板（供所有表单复用） -->
+    <template id="dept-options-template">
+        <option value="">请选择部门 / Please Select</option>
+        <option value="AI Cloud Arch">AI Cloud Arch</option>
+        <option value="AI Cloud Dev">AI Cloud Dev</option>
+        <option value="AI Cloud Offering & Delivery">AI Cloud Offering & Delivery</option>
+        <option value="Infrastructure Operational Excellence">Infrastructure Operational Excellence</option>
+        <option value="Business COE & TP">Business COE & TP</option>
+        <option value="Tech. Innovation Center">Tech. Innovation Center</option>
+        <option value="Network">Network</option>
+        <option value="AI Cloud Prod. Mgmt. & QA">AI Cloud Prod. Mgmt. & QA</option>
+        <option value="Cloud Security">Cloud Security</option>
+        <option value="Strategy & ROW BD">Strategy & ROW BD</option>
+        <option value="Date Center">Date Center</option>
+    </template>
+
+    <!-- TL姓名选项模板（供所有表单复用） -->
+    <template id="tl-options-template">
+        <option value="">请选择提名TL / Please Select Nominating TL</option>
+        <option value="苗辉">苗辉 / Miao Hui</option>
+        <option value="周彩钦">周彩钦 / Zhou Caiqin</option>
+        <option value="王卫东">王卫东 / Wang Weidong</option>
+        <option value="许彦">许彦 / Xu Yan</option>
+        <option value="宋菲">宋菲 / Song Fei</option>
+        <option value="于洋">于洋 / Yu Yang</option>
+        <option value="常颖">常颖 / Chang Ying</option>
+        <option value="张文杰">张文杰 / Zhang Wenjie</option>
+        <option value="杨洋">杨洋 / Yang Yang</option>
+        <option value="李健">李健 / Li Jian</option>
+        <option value="Dave">Dave</option>
+    </template>
+
+    <!-- 精英团队奖表单（容器，动态生成表单） -->
+    <div id="elite-form-container"></div>
+
+    <!-- 经理即时奖表单（容器，动态生成表单） -->
+    <div id="instant-form-container"></div>
+
+    <!-- 个人奖表单（容器，动态生成表单） -->
+    <div id="individual-form-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        // 存储所有提名数据
+        let nominationData = [];
+        // 存储各奖项提交计数（控制提名数量）- 按TL+奖项维度统计
+        let submissionCount = {};
+        // 当前激活的奖项类型（用于生成新表单）
+        let activeAwardType = '';
+        let activeIndividualSubType = '';
+
+        // 部门选项HTML + TL选项HTML（复用）
+        const deptOptionsHTML = document.getElementById('dept-options-template').innerHTML;
+        const tlOptionsHTML = document.getElementById('tl-options-template').innerHTML;
+
+        // 初始化TL+奖项计数对象
+        function initSubmissionCount(tlName, awardKey) {
+            const key = `${tlName}_${awardKey}`;
+            if (!submissionCount[key]) {
+                submissionCount[key] = 0;
+            }
+            return submissionCount[key];
+        }
+
+        // 更新TL+奖项计数
+        function updateSubmissionCount(tlName, awardKey, increment = 1) {
+            const key = `${tlName}_${awardKey}`;
+            submissionCount[key] = (submissionCount[key] || 0) + increment;
+            return submissionCount[key];
+        }
+
+        // 1. HR管理端显示/隐藏
+        const hrDashboardBtn = document.getElementById('hr-dashboard-btn');
+        const hrDashboard = document.getElementById('hr-dashboard');
+        hrDashboardBtn.addEventListener('click', () => {
+            hrDashboard.classList.toggle('show');
+        });
+
+        // 2. 奖项卡片点击逻辑
+        // 精英团队奖
+        const eliteAward = document.getElementById('elite-award');
+        const eliteFormContainer = document.getElementById('elite-form-container');
+        eliteAward.addEventListener('click', () => {
+            hideAllFormContainers();
+            activeAwardType = 'elite';
+            // 生成第一个表单
+            generateEliteForm(1);
+            // 滚动到表单位置
+            eliteFormContainer.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 经理即时奖
+        const instantAward = document.getElementById('instant-award');
+        const instantFormContainer = document.getElementById('instant-form-container');
+        instantAward.addEventListener('click', () => {
+            hideAllFormContainers();
+            activeAwardType = 'instant';
+            // 生成第一个表单
+            generateInstantForm(1);
+            // 滚动到表单位置
+            instantFormContainer.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 个人奖子菜单
+        const individualAward = document.getElementById('individual-award');
+        const individualSub = document.getElementById('individual-sub');
+        const individualFormContainer = document.getElementById('individual-form-container');
+        individualAward.addEventListener('click', () => {
+            individualSub.classList.toggle('show');
+        });
+
+        const subAwardItems = document.querySelectorAll('#individual-sub div');
+        subAwardItems.forEach(item => {
+            item.addEventListener('click', () => {
+                hideAllFormContainers();
+                activeAwardType = 'individual';
+                activeIndividualSubType = item.dataset.type;
+                // 生成第一个表单
+                generateIndividualForm(1, activeIndividualSubType);
+                // 滚动到表单位置
+                individualFormContainer.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // 隐藏所有表单容器的辅助函数
+        function hideAllFormContainers() {
+            eliteFormContainer.innerHTML = '';
+            instantFormContainer.innerHTML = '';
+            individualFormContainer.innerHTML = '';
+        }
+
+        // 3. 通用语言切换函数
+        function initLanguageSwitch(langSelectId, charCountId, storyId, charErrorId, isEn) {
+            const langSelect = document.getElementById(langSelectId);
+            if (!langSelect) return true;
+            
+            const charCount = document.getElementById(charCountId);
+            const storyTextarea = document.getElementById(storyId);
+            const charError = document.getElementById(charErrorId);
+            
+            const maxChars = isEn ? 750 : 500;
+            const currentChars = storyTextarea.value.length;
+            const remaining = maxChars - currentChars;
+            
+            if (isEn) {
+                charCount.textContent = `Remaining characters: ${remaining}`;
+                storyTextarea.placeholder = 'Situation: \nTask: \nAction: \nResult: \nInclude achievements + value contribution';
+                if (charError) charError.textContent = 'Character limit exceeded';
+            } else {
+                charCount.textContent = `剩余字数：${remaining}`;
+                storyTextarea.placeholder = 'Situation: 场景\nTask: 任务\nAction: 行动\nResult: 结果\n需包含工作成果+价值贡献';
+                if (charError) charError.textContent = '字数超出限制';
+            }
+            
+            if (remaining < 0) {
+                if (charError) charError.classList.add('show');
+                return false;
+            } else {
+                if (charError) charError.classList.remove('show');
+                return true;
+            }
+        }
+
+        // 4. 个人奖表单生成与逻辑
+        function generateIndividualForm(index, subType) {
+            const formId = `individual-form-${index}`;
+            const subTypeTextMap = {
+                hero: 'AICS英雄奖 (AICS Hero Award)',
+                pioneer: 'AI变革先锋 (AI Transformation Pioneer)',
+                excellence: '赋能创赢奖 (Supportive Excellence)',
+                rising: '明日之星 (Rising Star)'
+            };
+            const subTypeKey = `individual_${subType}`;
+            const maxCount = {
+                hero: Infinity,
+                pioneer: 1,
+                excellence: 1,
+                rising: 1
+            }[subType];
+
+            // 表单HTML
+            const formHTML = `
+                <div class="form-container show" id="${formId}">
+                    <div class="form-header">
+                        <h3>${subTypeTextMap[subType]} - 提名 ${index} / Nomination ${index}</h3>
+                        <div class="form-counter" id="individual-counter-${index}">
+                            已提交：0 / 最多：${maxCount === Infinity ? '无限制' : maxCount}
+                        </div>
+                    </div>
+                    <div class="tl-info">
+                        提示：个人奖需跨部门提名，不可提名本部门员工
+                    </div>
+                    <div class="form-group">
+                        <label for="individual-tl-${index}">提名TL / Nominating TL</label>
+                        <select id="individual-tl-${index}">
+                            ${tlOptionsHTML}
+                        </select>
+                        <div class="error-message" id="individual-tl-error-${index}">请选择提名TL / Please select nominating TL</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="individual-language-${index}">语言选择 / Language</label>
+                        <select id="individual-language-${index}">
+                            <option value="zh">中文 (Chinese)</option>
+                            <option value="en">英文 (English)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="individual-type-${index}">个人奖细分类型 / Individual Award Type</label>
+                        <select id="individual-type-${index}" disabled>
+                            <option value="${subType}">${subTypeTextMap[subType]}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-name-${index}">提名员工姓名 / Nominated Employee Name</label>
+                        <input type="text" id="emp-name-${index}" placeholder="请输入员工姓名 / Enter employee name">
+                        <div class="error-message" id="name-error-${index}">员工姓名不能为空 / Employee name cannot be empty</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-itcode-${index}">员工ITCode / Employee ITCode</label>
+                        <input type="text" id="emp-itcode-${index}" placeholder="请输入员工ITCode / Enter employee ITCode">
+                        <div class="error-message" id="emp-itcode-error-${index}">ITCode不能为空 / ITCode cannot be empty</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-dept-${index}">员工部门 / Employee Department</label>
+                        <select id="emp-dept-${index}">
+                            ${deptOptionsHTML}
+                        </select>
+                        <div class="error-message" id="dept-error-${index}">需跨部门提名，不可选择本部门员工 / Cross-departmental nomination required</div>
+                        <div class="error-message" id="emp-dept-error-${index}">部门不能为空 / Department cannot be empty</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="nomination-story-${index}">提名故事（STAR法则） / Nomination Story (STAR Principle)</label>
+                        <textarea id="nomination-story-${index}" placeholder="Situation: 场景
+Task: 任务
+Action: 行动
+Result: 结果
+需包含工作成果+价值贡献 / Include achievements + value contribution"></textarea>
+                        <div class="char-count" id="char-count-${index}">剩余字数：500 / Remaining characters: 500</div>
+                        <div class="error-message" id="char-error-${index}">字数超出限制 / Character limit exceeded</div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="submit-btn-${index}">提交提名 / Submit Nomination</button>
+                        <button class="btn btn-default" id="reset-btn-${index}">重置 / Reset</button>
+                    </div>
+                </div>
+            `;
+
+            individualFormContainer.innerHTML = formHTML;
+
+            // 绑定TL选择事件（更新计数）
+            const tlSelect = document.getElementById(`individual-tl-${index}`);
+            tlSelect.addEventListener('change', () => {
+                const currentCount = initSubmissionCount(tlSelect.value, subTypeKey);
+                document.getElementById(`individual-counter-${index}`).textContent = 
+                    `已提交：${currentCount} / 最多：${maxCount === Infinity ? '无限制' : maxCount}`;
+                checkIndividualFormValid(index, subType);
+            });
+
+            // 绑定语言切换事件
+            const langSelect = document.getElementById(`individual-language-${index}`);
+            langSelect.addEventListener('change', () => {
+                initLanguageSwitch(
+                    `individual-language-${index}`,
+                    `char-count-${index}`,
+                    `nomination-story-${index}`,
+                    `char-error-${index}`,
+                    langSelect.value === 'en'
+                );
+                checkIndividualFormValid(index, subType);
+            });
+
+            // 绑定字数统计事件
+            const storyTextarea = document.getElementById(`nomination-story-${index}`);
+            storyTextarea.addEventListener('input', () => {
+                initLanguageSwitch(
+                    `individual-language-${index}`,
+                    `char-count-${index}`,
+                    `nomination-story-${index}`,
+                    `char-error-${index}`,
+                    langSelect.value === 'en'
+                );
+                checkIndividualFormValid(index, subType);
+            });
+
+            // 绑定部门选择事件（跨部门校验）
+            const empDept = document.getElementById(`emp-dept-${index}`);
+            empDept.addEventListener('change', () => {
+                const deptError = document.getElementById(`dept-error-${index}`);
+                // 这里简化处理：假设TL无固定部门，实际可扩展TL-部门关联表
+                if (empDept.value === '技术部') {
+                    deptError.classList.add('show');
+                    document.getElementById(`submit-btn-${index}`).disabled = true;
+                } else {
+                    deptError.classList.remove('show');
+                    checkIndividualFormValid(index, subType);
+                }
+            });
+
+            // 绑定输入事件（表单校验）
+            const empName = document.getElementById(`emp-name-${index}`);
+            const empItcode = document.getElementById(`emp-itcode-${index}`);
+            empName.addEventListener('input', () => checkIndividualFormValid(index, subType));
+            empItcode.addEventListener('input', () => checkIndividualFormValid(index, subType));
+
+            // 绑定提交事件
+            const submitBtn = document.getElementById(`submit-btn-${index}`);
+            submitBtn.addEventListener('click', () => {
+                if (checkIndividualFormValid(index, subType)) {
+                    const tlName = tlSelect.value;
+                    const currentCount = initSubmissionCount(tlName, subTypeKey);
+                    
+                    // 检查是否超上限
+                    if (currentCount >= maxCount) {
+                        alert(`该奖项最多可提名${maxCount}人，您已提交完毕！/ Max ${maxCount} nominations allowed for this award`);
+                        return;
+                    }
+
+                    // 保存数据
+                    const newData = {
+                        tl: tlName,
+                        awardType: subTypeTextMap[subType],
+                        nominee: empName.value.trim(),
+                        itcode: empItcode.value.trim(),
+                        dept: empDept.value.trim(),
+                        status: '已提交'
+                    };
+                    nominationData.push(newData);
+                    updateSubmissionCount(tlName, subTypeKey);
+
+                    updateNominationTable();
+                    const updatedCount = initSubmissionCount(tlName, subTypeKey);
+
+                    // 提示成功
+                    alert(`个人奖提名 ${index} 提交成功！/ Individual Award Nomination ${index} submitted successfully!`);
+
+                    // 检查是否还能继续提名
+                    if (updatedCount < maxCount) {
+                        // 生成新的表单
+                        generateIndividualForm(index + 1, subType);
+                    } else {
+                        // 已达上限，显示提示
+                        individualFormContainer.innerHTML = `
+                            <div class="form-container show">
+                                <h3 style="color: #2f54eb; margin-bottom: 20px;">${subTypeTextMap[subType]}</h3>
+                                <p style="margin-bottom: 20px;">您已完成该奖项的所有提名（共${maxCount}人）！/ You have completed all nominations for this award (total ${maxCount} person(s))!</p>
+                                <button class="btn btn-default" id="back-to-awards">返回奖项选择 / Back to Award Selection</button>
+                            </div>
+                        `;
+                        document.getElementById('back-to-awards').addEventListener('click', hideAllFormContainers);
+                    }
+                }
+            });
+
+            // 绑定重置事件
+            const resetBtn = document.getElementById(`reset-btn-${index}`);
+            resetBtn.addEventListener('click', () => {
+                document.getElementById(formId).reset();
+                document.querySelectorAll(`#${formId} .error-message`).forEach(el => el.classList.remove('show'));
+                initLanguageSwitch(
+                    `individual-language-${index}`,
+                    `char-count-${index}`,
+                    `nomination-story-${index}`,
+                    `char-error-${index}`,
+                    false
+                );
+                submitBtn.disabled = false;
+            });
+        }
+
+        // 个人奖表单校验
+        function checkIndividualFormValid(index, subType) {
+            const tlError = document.getElementById(`individual-tl-error-${index}`);
+            const nameError = document.getElementById(`name-error-${index}`);
+            const itcodeError = document.getElementById(`emp-itcode-error-${index}`);
+            const deptEmptyError = document.getElementById(`emp-dept-error-${index}`);
+            const charError = document.getElementById(`char-error-${index}`);
+            const deptError = document.getElementById(`dept-error-${index}`);
+            const submitBtn = document.getElementById(`submit-btn-${index}`);
+            
+            const tlSelect = document.getElementById(`individual-tl-${index}`);
+            const empName = document.getElementById(`emp-name-${index}`);
+            const empItcode = document.getElementById(`emp-itcode-${index}`);
+            const empDept = document.getElementById(`emp-dept-${index}`);
+            const langSelect = document.getElementById(`individual-language-${index}`);
+            const storyTextarea = document.getElementById(`nomination-story-${index}`);
+            
+            let isValid = true;
+            const subTypeKey = `individual_${subType}`;
+            const maxCount = {
+                hero: Infinity,
+                pioneer: 1,
+                excellence: 1,
+                rising: 1
+            }[subType];
+            const currentCount = initSubmissionCount(tlSelect.value, subTypeKey);
+            const isLimitReached = currentCount >= maxCount;
+
+            // TL选择校验
+            if (!tlSelect.value.trim()) {
+                tlError.classList.add('show');
+                isValid = false;
+            } else {
+                tlError.classList.remove('show');
+            }
+
+            if (isLimitReached) {
+                submitBtn.disabled = true;
+                return false;
+            }
+
+            // 姓名校验
+            if (!empName.value.trim()) {
+                nameError.classList.add('show');
+                isValid = false;
+            } else {
+                nameError.classList.remove('show');
+            }
+
+            // ITCode校验
+            if (!empItcode.value.trim()) {
+                itcodeError.classList.add('show');
+                isValid = false;
+            } else {
+                itcodeError.classList.remove('show');
+            }
+
+            // 部门校验
+            if (!empDept.value.trim()) {
+                deptEmptyError.classList.add('show');
+                isValid = false;
+            } else {
+                deptEmptyError.classList.remove('show');
+                if (empDept.value === '技术部') {
+                    deptError.classList.add('show');
+                    isValid = false;
+                } else {
+                    deptError.classList.remove('show');
+                }
+            }
+
+            // 字数校验
+            const maxChars = langSelect.value === 'en' ? 750 : 500;
+            if (storyTextarea.value.length > maxChars) {
+                charError.classList.add('show');
+                isValid = false;
+            } else {
+                charError.classList.remove('show');
+            }
+
+            submitBtn.disabled = !isValid;
+            return isValid;
+        }
+
+        // 5. 精英团队奖表单生成与逻辑
+        function generateEliteForm(index) {
+            const formId = `elite-form-${index}`;
+            const awardKey = 'elite';
+            const maxCount = Infinity; // 精英团队奖不限数量
+
+            // 表单HTML
+            const formHTML = `
+                <div class="form-container show" id="${formId}">
+                    <div class="form-header">
+                        <h3>精英团队奖 (Elite Award) - 提名 ${index} / Nomination ${index}</h3>
+                        <div class="form-counter" id="elite-counter-${index}">
+                            已提交：0 / 最多：无限制
+                        </div>
+                    </div>
+                    <div class="tl-info">
+                        提示：团队核心成员最多填写20人，用逗号分隔
+                    </div>
+                    <div class="form-group">
+                        <label for="elite-tl-${index}">提名TL / Nominating TL</label>
+                        <select id="elite-tl-${index}">
+                            ${tlOptionsHTML}
+                        </select>
+                        <div class="error-message" id="elite-tl-error-${index}">请选择提名TL / Please select nominating TL</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="elite-language-${index}">语言选择 / Language</label>
+                        <select id="elite-language-${index}">
+                            <option value="zh">中文 (Chinese)</option>
+                            <option value="en">英文 (English)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="team-name-${index}">团队名称 / Team Name</label>
+                        <input type="text" id="team-name-${index}" placeholder="例如：技术部-后端开发团队 / e.g. Tech Dept - Backend Team">
+                        <div class="error-message" id="team-name-error-${index}">团队名称不能为空 / Team name cannot be empty</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="team-members-${index}">团队核心成员 / Core Team Members</label>
+                        <textarea id="team-members-${index}" placeholder="请输入核心成员姓名（最多20人），用逗号分隔 / Enter core members (max 20), separated by commas"></textarea>
+                        <div class="member-count" id="member-count-${index}">当前人数：0 / Current count: 0（最多20人 / max 20）</div>
+                        <div class="error-message" id="member-error-${index}">成员数量超出限制 / Member count exceeds limit</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="member-itcodes-${index}">成员ITCode（对应顺序） / Members ITCode (in order)</label>
+                        <input type="text" id="member-itcodes-${index}" placeholder="例如：ZHANGSAN,LISI,WANGWU / e.g. ZHANGSAN,LISI,WANGWU">
+                        <div class="error-message" id="itcode-error-${index}">ITCode数量需与成员数量一致 / ITCode count must match member count</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="elite-story-${index}">提名故事（STAR法则） / Nomination Story (STAR Principle)</label>
+                        <textarea id="elite-story-${index}" placeholder="Situation: 场景
+Task: 任务
+Action: 行动
+Result: 结果
+需包含工作成果+价值贡献 / Include achievements + value contribution"></textarea>
+                        <div class="char-count" id="elite-char-count-${index}">剩余字数：500 / Remaining characters: 500</div>
+                        <div class="error-message" id="elite-char-error-${index}">字数超出限制 / Character limit exceeded</div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="elite-submit-btn-${index}">提交提名 / Submit Nomination</button>
+                        <button class="btn btn-default" id="elite-reset-btn-${index}">重置 / Reset</button>
+                    </div>
+                </div>
+            `;
+
+            eliteFormContainer.innerHTML = formHTML;
+
+            // 绑定TL选择事件（更新计数）
+            const tlSelect = document.getElementById(`elite-tl-${index}`);
+            tlSelect.addEventListener('change', () => {
+                const currentCount = initSubmissionCount(tlSelect.value, awardKey);
+                document.getElementById(`elite-counter-${index}`).textContent = 
+                    `已提交：${currentCount} / 最多：无限制`;
+                checkEliteFormValid(index);
+            });
+
+            // 绑定语言切换事件
+            const langSelect = document.getElementById(`elite-language-${index}`);
+            langSelect.addEventListener('change', () => {
+                initLanguageSwitch(
+                    `elite-language-${index}`,
+                    `elite-char-count-${index}`,
+                    `elite-story-${index}`,
+                    `elite-char-error-${index}`,
+                    langSelect.value === 'en'
+                );
+                updateMemberCount(index);
+                checkEliteFormValid(index);
+            });
+
+            // 绑定团队成员数量统计
+            const teamMembers = document.getElementById(`team-members-${index}`);
+            teamMembers.addEventListener('input', () => {
+                updateMemberCount(index);
+                checkEliteFormValid(index);
+            });
+
+            // 绑定其他输入事件
+            const teamName = document.getElementById(`team-name-${index}`);
+            const memberItcodes = document.getElementById(`member-itcodes-${index}`);
+            const eliteStory = document.getElementById(`elite-story-${index}`);
+            teamName.addEventListener('input', () => checkEliteFormValid(index));
+            memberItcodes.addEventListener('input', () => checkEliteFormValid(index));
+            eliteStory.addEventListener('input', () => {
+                initLanguageSwitch(
+                    `elite-language-${index}`,
+                    `elite-char-count-${index}`,
+                    `elite-story-${index}`,
+                    `elite-char-error-${index}`,
+                    langSelect.value === 'en'
+                );
+                checkEliteFormValid(index);
+            });
+
+            // 绑定提交事件
+            const submitBtn = document.getElementById(`elite-submit-btn-${index}`);
+            submitBtn.addEventListener('click', () => {
+                if (checkEliteFormValid(index)) {
+                    const tlName = tlSelect.value;
+                    
+                    // 保存数据
+                    const newData = {
+                        tl: tlName,
+                        awardType: '精英团队奖 (Elite Award)',
+                        nominee: teamName.value.trim(),
+                        itcode: memberItcodes.value.trim(),
+                        dept: '团队',
+                        status: '已提交'
+                    };
+                    nominationData.push(newData);
+                    updateSubmissionCount(tlName, awardKey);
+
+                    updateNominationTable();
+                    const updatedCount = initSubmissionCount(tlName, awardKey);
+
+                    // 提示成功
+                    alert(`精英团队奖提名 ${index} 提交成功！/ Elite Award Nomination ${index} submitted successfully!`);
+
+                    // 生成新的表单
+                    generateEliteForm(index + 1);
+                }
+            });
+
+            // 绑定重置事件
+            const resetBtn = document.getElementById(`elite-reset-btn-${index}`);
+            resetBtn.addEventListener('click', () => {
+                document.getElementById(formId).reset();
+                document.querySelectorAll(`#${formId} .error-message`).forEach(el => el.classList.remove('show'));
+                initLanguageSwitch(
+                    `elite-language-${index}`,
+                    `elite-char-count-${index}`,
+                    `elite-story-${index}`,
+                    `elite-char-error-${index}`,
+                    false
+                );
+                updateMemberCount(index);
+                submitBtn.disabled = false;
+            });
+        }
+
+        // 精英团队奖成员数量统计
+        function updateMemberCount(index) {
+            const teamMembers = document.getElementById(`team-members-${index}`);
+            const memberCount = document.getElementById(`member-count-${index}`);
+            const memberError = document.getElementById(`member-error-${index}`);
+            const langSelect = document.getElementById(`elite-language-${index}`);
+            
+            const members = teamMembers.value.trim() ? teamMembers.value.split(',').filter(m => m.trim()) : [];
+            const count = members.length;
+            
+            if (langSelect.value === 'en') {
+                memberCount.textContent = `Current count: ${count} (max 20)`;
+                memberError.textContent = 'Member count exceeds limit';
+            } else {
+                memberCount.textContent = `当前人数：${count}（最多20人）`;
+                memberError.textContent = '成员数量超出限制';
+            }
+
+            if (count > 20) {
+                memberError.classList.add('show');
+                return false;
+            } else {
+                memberError.classList.remove('show');
+                return true;
+            }
+        }
+
+        // 精英团队奖表单校验
+        function checkEliteFormValid(index) {
+            const tlError = document.getElementById(`elite-tl-error-${index}`);
+            const teamNameError = document.getElementById(`team-name-error-${index}`);
+            const itcodeError = document.getElementById(`itcode-error-${index}`);
+            const charError = document.getElementById(`elite-char-error-${index}`);
+            const memberError = document.getElementById(`member-error-${index}`);
+            const submitBtn = document.getElementById(`elite-submit-btn-${index}`);
+            
+            const tlSelect = document.getElementById(`elite-tl-${index}`);
+            const teamName = document.getElementById(`team-name-${index}`);
+            const teamMembers = document.getElementById(`team-members-${index}`);
+            const memberItcodes = document.getElementById(`member-itcodes-${index}`);
+            const eliteStory = document.getElementById(`elite-story-${index}`);
+            const langSelect = document.getElementById(`elite-language-${index}`);
+            
+            let isValid = true;
+
+            // TL选择校验
+            if (!tlSelect.value.trim()) {
+                tlError.classList.add('show');
+                isValid = false;
+            } else {
+                tlError.classList.remove('show');
+            }
+
+            // 团队名称校验
+            if (!teamName.value.trim()) {
+                teamNameError.classList.add('show');
+                isValid = false;
+            } else {
+                teamNameError.classList.remove('show');
+            }
+
+            // 成员数量校验
+            if (!updateMemberCount(index)) {
+                isValid = false;
+            }
+
+            // ITCode数量校验
+            const members = teamMembers.value.trim() ? teamMembers.value.split(',').filter(m => m.trim()) : [];
+            const itcodes = memberItcodes.value.trim() ? memberItcodes.value.split(',').filter(m => m.trim()) : [];
+            if (members.length > 0 && itcodes.length !== members.length) {
+                itcodeError.classList.add('show');
+                isValid = false;
+            } else {
+                itcodeError.classList.remove('show');
+            }
+
+            // 字数校验
+            const maxChars = langSelect.value === 'en' ? 750 : 500;
+            if (eliteStory.value.length > maxChars) {
+                charError.classList.add('show');
+                isValid = false;
+            } else {
+                charError.classList.remove('show');
+            }
+
+            submitBtn.disabled = !isValid;
+            return isValid;
+        }
+
+        // 6. 经理即时奖表单生成与逻辑
+        function generateInstantForm(index) {
+            const formId = `instant-form-${index}`;
+            const awardKey = 'instant';
+            const maxCount = Infinity; // 经理即时奖不限数量
+
+            // 表单HTML
+            const formHTML = `
+                <div class="form-container show" id="${formId}">
+                    <div class="form-header">
+                        <h3>经理即时奖 (Mgmt.Instant Award) - 提名 ${index} / Nomination ${index}</h3>
+                        <div class="form-counter" id="instant-counter-${index}">
+                            已提交：0 / 最多：无限制
+                        </div>
+                    </div>
+                    <div class="tl-info">
+                        提示：经理即时奖无提名人数限制
+                    </div>
+                    <div class="form-group">
+                        <label for="instant-tl-${index}">提名TL / Nominating TL</label>
+                        <select id="instant-tl-${index}">
+                            ${tlOptionsHTML}
+                        </select>
+                        <div class="error-message" id="instant-tl-error-${index}">请选择提名TL / Please select nominating TL</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="instant-language-${index}">语言选择 / Language</label>
+                        <select id="instant-language-${index}">
+                            <option value="zh">中文 (Chinese)</option>
+                            <option value="en">英文 (English)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="instant-emp-name-${index}">提名员工姓名 / Nominated Employee Name</label>
+                        <input type="text" id="instant-emp-name-${index}" placeholder="请输入员工姓名 / Enter employee name">
+                        <div class="error-message" id="instant-name-error-${index}">员工姓名不能为空 / Employee name cannot be empty</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="instant-emp-itcode-${index}">员工ITCode / Employee ITCode</label>
+                        <input type="text" id="instant-emp-itcode-${index}" placeholder="请输入员工ITCode / Enter employee ITCode">
+                        <div class="error-message" id="instant-itcode-error-${index}">ITCode不能为空 / ITCode cannot be empty</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="instant-emp-dept-${index}">员工部门 / Employee Department</label>
+                        <select id="instant-emp-dept-${index}">
+                            ${deptOptionsHTML}
+                        </select>
+                        <div class="error-message" id="instant-dept-error-${index}">部门不能为空 / Department cannot be empty</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="instant-story-${index}">提名故事（STAR法则） / Nomination Story (STAR Principle)</label>
+                        <textarea id="instant-story-${index}" placeholder="Situation: 场景
+Task: 任务
+Action: 行动
+Result: 结果
+需包含工作成果+价值贡献 / Include achievements + value contribution"></textarea>
+                        <div class="char-count" id="instant-char-count-${index}">剩余字数：500 / Remaining characters: 500</div>
+                        <div class="error-message" id="instant-char-error-${index}">字数超出限制 / Character limit exceeded</div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="instant-submit-btn-${index}">提交提名 / Submit Nomination</button>
+                        <button class="btn btn-default" id="instant-reset-btn-${index}">重置 / Reset</button>
+                    </div>
+                </div>
+            `;
+
+            instantFormContainer.innerHTML = formHTML;
+
+            // 绑定TL选择事件（更新计数）
+            const tlSelect = document.getElementById(`instant-tl-${index}`);
+            tlSelect.addEventListener('change', () => {
+                const currentCount = initSubmissionCount(tlSelect.value, awardKey);
+                document.getElementById(`instant-counter-${index}`).textContent = 
+                    `已提交：${currentCount} / 最多：无限制`;
+                checkInstantFormValid(index);
+            });
+
+            // 绑定语言切换事件
+            const langSelect = document.getElementById(`instant-language-${index}`);
+            langSelect.addEventListener('change', () => {
+                initLanguageSwitch(
+                    `instant-language-${index}`,
+                    `instant-char-count-${index}`,
+                    `instant-story-${index}`,
+                    `instant-char-error-${index}`,
+                    langSelect.value === 'en'
+                );
+                checkInstantFormValid(index);
+            });
+
+            // 绑定字数统计事件
+            const instantStory = document.getElementById(`instant-story-${index}`);
+            instantStory.addEventListener('input', () => {
+                initLanguageSwitch(
+                    `instant-language-${index}`,
+                    `instant-char-count-${index}`,
+                    `instant-story-${index}`,
+                    `instant-char-error-${index}`,
+                    langSelect.value === 'en'
+                );
+                checkInstantFormValid(index);
+            });
+
+            // 绑定输入事件（表单校验）
+            const instantEmpName = document.getElementById(`instant-emp-name-${index}`);
+            const instantEmpItcode = document.getElementById(`instant-emp-itcode-${index}`);
+            const instantEmpDept = document.getElementById(`instant-emp-dept-${index}`);
+            instantEmpName.addEventListener('input', () => checkInstantFormValid(index));
+            instantEmpItcode.addEventListener('input', () => checkInstantFormValid(index));
+            instantEmpDept.addEventListener('change', () => checkInstantFormValid(index));
+
+            // 绑定提交事件
+            const submitBtn = document.getElementById(`instant-submit-btn-${index}`);
+            submitBtn.addEventListener('click', () => {
+                if (checkInstantFormValid(index)) {
+                    const tlName = tlSelect.value;
+                    
+                    // 保存数据
+                    const newData = {
+                        tl: tlName,
+                        awardType: '经理即时奖 (Mgmt.Instant Award)',
+                        nominee: instantEmpName.value.trim(),
+                        itcode: instantEmpItcode.value.trim(),
+                        dept: instantEmpDept.value.trim(),
+                        status: '已提交'
+                    };
+                    nominationData.push(newData);
+                    updateSubmissionCount(tlName, awardKey);
+
+                    updateNominationTable();
+                    const updatedCount = initSubmissionCount(tlName, awardKey);
+
+                    // 提示成功
+                    alert(`经理即时奖提名 ${index} 提交成功！/ Mgmt.Instant Award Nomination ${index} submitted successfully!`);
+
+                    // 生成新的表单
+                    generateInstantForm(index + 1);
+                }
+            });
+
+            // 绑定重置事件
+            const resetBtn = document.getElementById(`instant-reset-btn-${index}`);
+            resetBtn.addEventListener('click', () => {
+                document.getElementById(formId).reset();
+                document.querySelectorAll(`#${formId} .error-message`).forEach(el => el.classList.remove('show'));
+                initLanguageSwitch(
+                    `instant-language-${index}`,
+                    `instant-char-count-${index}`,
+                    `instant-story-${index}`,
+                    `instant-char-error-${index}`,
+                    false
+                );
+                submitBtn.disabled = false;
+            });
+        }
+
+        // 经理即时奖表单校验
+        function checkInstantFormValid(index) {
+            const tlError = document.getElementById(`instant-tl-error-${index}`);
+            const nameError = document.getElementById(`instant-name-error-${index}`);
+            const itcodeError = document.getElementById(`instant-itcode-error-${index}`);
+            const deptError = document.getElementById(`instant-dept-error-${index}`);
+            const charError = document.getElementById(`instant-char-error-${index}`);
+            const submitBtn = document.getElementById(`instant-submit-btn-${index}`);
+            
+            const tlSelect = document.getElementById(`instant-tl-${index}`);
+            const instantEmpName = document.getElementById(`instant-emp-name-${index}`);
+            const instantEmpItcode = document.getElementById(`instant-emp-itcode-${index}`);
+            const instantEmpDept = document.getElementById(`instant-emp-dept-${index}`);
+            const instantStory = document.getElementById(`instant-story-${index}`);
+            const langSelect = document.getElementById(`instant-language-${index}`);
+            
+            let isValid = true;
+
+            // TL选择校验
+            if (!tlSelect.value.trim()) {
+                tlError.classList.add('show');
+                isValid = false;
+            } else {
+                tlError.classList.remove('show');
+            }
+
+            // 姓名校验
+            if (!instantEmpName.value.trim()) {
+                nameError.classList.add('show');
+                isValid = false;
+            } else {
+                nameError.classList.remove('show');
+            }
+
+            // ITCode校验
+            if (!instantEmpItcode.value.trim()) {
+                itcodeError.classList.add('show');
+                isValid = false;
+            } else {
+                itcodeError.classList.remove('show');
+            }
+
+            // 部门校验
+            if (!instantEmpDept.value.trim()) {
+                deptError.classList.add('show');
+                isValid = false;
+            } else {
+                deptError.classList.remove('show');
+            }
+
+            // 字数校验
+            const maxChars = langSelect.value === 'en' ? 750 : 500;
+            if (instantStory.value.length > maxChars) {
+                charError.classList.add('show');
+                isValid = false;
+            } else {
+                charError.classList.remove('show');
+            }
+
+            submitBtn.disabled = !isValid;
+            return isValid;
+        }
+
+        // 7. 更新提名数据表格（HR端）
+        function updateNominationTable() {
+            const tableBody = document.getElementById('nomination-table-body');
+            tableBody.innerHTML = '';
+            
+            nominationData.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.tl}</td>
+                    <td>${item.awardType}</td>
+                    <td>${item.nominee}</td>
+                    <td>${item.itcode}</td>
+                    <td>${item.dept}</td>
+                    <td>${item.status}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 8. Excel导出功能
+        const exportExcelBtn = document.getElementById('export-excel-btn');
+        exportExcelBtn.addEventListener('click', () => {
+            if (nominationData.length === 0) {
+                alert('暂无提名数据可导出！/ No nomination data to export!');
+                return;
+            }
+
+            // 转换数据为Excel格式
+            const wsData = [
+                ['提名TL', '奖项类型', '提名对象', '员工ITCode', '部门', '提交状态'],
+                ...nominationData.map(item => [
+                    item.tl,
+                    item.awardType,
+                    item.nominee,
+                    item.itcode,
+                    item.dept,
+                    item.status
+                ])
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'AICS Awards提名数据');
+            
+            // 导出文件
+            XLSX.writeFile(wb, 'AICS_Awards_Nomination_Data.xlsx');
+            alert('Excel导出成功！/ Excel exported successfully!');
+        });
+    </script>
+</body>
+</html>
